@@ -62,7 +62,7 @@ Consequences:
 
 - OMP with the extension provider API, host-remapped `@oh-my-pi/pi-catalog`
   modules, and runtime provider discovery.
-- Tested pair: OMP `18.22.2` with `@oh-my-pi/pi-catalog` `18.22.2`.
+- Verified host versions are recorded in [Tested host](#tested-host).
 - Unlisted host versions are not blocked. The extension checks the APIs it uses
   at load and reports a normal extension-load error when one is missing.
 
@@ -204,6 +204,7 @@ extension does not fabricate a fallback roster.
 | OMP host | Bundled host catalog | Status |
 | --- | --- | --- |
 | 18.22.2 | 18.22.2 | verified: alias OAuth, discovery, and model resolution |
+| 19.4.1 | 19.4.1 | verified: auth-free plugin load and alias provider registration; OAuth and online model discovery not exercised |
 
 This table records what was verified, not an allow-list.
 
