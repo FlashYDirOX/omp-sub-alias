@@ -207,6 +207,7 @@ extension does not fabricate a fallback roster.
 | 19.4.1 | 19.4.1 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 | 19.4.2 | 19.4.2 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 | 19.4.3 | 19.4.3 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.4 | 19.4.4 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 
 This table records what was verified, not an allow-list.
 
