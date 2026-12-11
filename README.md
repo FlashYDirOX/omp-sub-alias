@@ -204,7 +204,15 @@ extension does not fabricate a fallback roster.
 | OMP host | Bundled host catalog | Status |
 | --- | --- | --- |
 | 18.22.2 | 18.22.2 | verified: alias OAuth, discovery, and model resolution |
-| 19.4.1 | 19.4.1 | verified: auth-free plugin load and alias provider registration; OAuth and online model discovery not exercised |
+| 19.4.1 | 19.4.1 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.2 | 19.4.2 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.3 | 19.4.3 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.4 | 19.4.4 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.5 | 19.4.5 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.6 | 19.4.6 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.7 | 19.4.7 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.8 | 19.4.8 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.9 | 19.4.9 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 
 This table records what was verified, not an allow-list.
 
