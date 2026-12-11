@@ -213,6 +213,8 @@ extension does not fabricate a fallback roster.
 | 19.4.7 | 19.4.7 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 | 19.4.8 | 19.4.8 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 | 19.4.9 | 19.4.9 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.10 | 19.4.10 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.4.11 | 19.4.11 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 
 This table records what was verified, not an allow-list.
 
