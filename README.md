@@ -220,6 +220,7 @@ extension does not fabricate a fallback roster.
 | 19.6.0 | 19.6.0 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 | 19.6.1 | 19.6.1 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 | 19.7.0 | 19.7.0 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
+| 19.7.1 | 19.7.1 | verified: unit tests passed; auth-free plugin load and alias provider registration passed; live OAuth and online model discovery not exercised |
 
 This table records what was verified, not an allow-list.
 
