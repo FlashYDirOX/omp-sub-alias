@@ -55,10 +55,11 @@ Consequences:
   host metadata.
 - Context/output metadata, cache policy, pricing rules, and provider quirks are
   the host catalog's.
-- The alias forwards the host's extended-context window for a discovered model
-  (the larger window the extended-context setting selects) without deciding it:
-  the alias never sets, clamps, or invents one, so both modes and a model with
-  no such window behave exactly as the host row does.
+- The alias forwards the extended-context capacity the host resolves for a model
+  without deciding it: it asks the host's own capacity rule about the native
+  model it just built, so a curated maximum corrects a stale live one and a
+  higher live maximum still wins. The alias never sets, clamps, or invents a
+  window, and a model the host resolves no capacity for stays unannotated.
 - `@oh-my-pi/*` imports are resolved from the running OMP host; the shipped
   `dist/index.js` contains no catalog data.
 
