@@ -91,7 +91,7 @@ import { resolveMaxContextWindow } from "@oh-my-pi/pi-catalog/compat/context-win
 
 // src/image-budgets.ts
 import { AXES } from "@oh-my-pi/pi-catalog/compat/axes";
-import { resolveCatalogAxis } from "@oh-my-pi/pi-catalog/compat/resolve";
+import { resolveCatalogAxes } from "@oh-my-pi/pi-catalog/compat/resolve";
 var BUDGET_DIRECTIVES = [
   "image-count-budget",
   "official-image-count-budget",
@@ -99,12 +99,17 @@ var BUDGET_DIRECTIVES = [
 ];
 var POLICY_PROBE_MODEL_ID = "__omp-sub-alias-image-budget__";
 function nativeImageBudgetRules(provider, api) {
+  const axes = resolveCatalogAxes({
+    provider,
+    api,
+    id: POLICY_PROBE_MODEL_ID
+  });
   const directives = {};
   for (const directive of BUDGET_DIRECTIVES) {
     const axis = AXES[directive];
     if (!axis || axis.set !== "catalog")
       continue;
-    const value = resolveCatalogAxis({ provider, api, id: POLICY_PROBE_MODEL_ID }, axis.key);
+    const value = axes[axis.key];
     if (typeof value !== "number" || !Number.isFinite(value) || value <= 0 || !Number.isInteger(value)) {
       continue;
     }
@@ -425,4 +430,4 @@ export {
   toProviderModelConfig
 };
 
-//# debugId=D5EE4F29470E46D164756E2164756E21
+//# debugId=B348EE75545A036864756E2164756E21
