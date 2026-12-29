@@ -16,6 +16,7 @@ import type {
   ProviderModelConfig,
 } from "@oh-my-pi/pi-coding-agent";
 import type { AliasDefinition } from "./config.js";
+import { nativeImageBudgetRules } from "./image-budgets.js";
 
 export const CODEX_PROVIDER_ID = "openai-codex";
 export const CODEX_DEVICE_PROVIDER_ID = "openai-codex-device";
@@ -102,12 +103,22 @@ export function buildCodexAlias(
       ? buildCodexDeviceAlias(alias, deviceDefinition)
       : undefined;
 
+  const imageBudgetRules = nativeImageBudgetRules(alias.provider, CODEX_API);
+
   return {
     config: {
       baseUrl: CODEX_BASE_URL,
       api: CODEX_API,
       usage: buildCodexUsageAlias(alias),
       oauth,
+      // The alias provider id matches none of the native provider's rules, so
+      // its rows would otherwise resolve no image budget. Register the budgets
+      // the installed host's own rules assign to that provider, read here rather
+      // than restated. `optionalRules` skips a directive an older host does not
+      // know instead of failing the registration.
+      ...(Object.keys(imageBudgetRules).length > 0
+        ? { optionalRules: imageBudgetRules }
+        : {}),
       fetchDynamicModels: async (apiKey) => {
         if (!apiKey) {
           throw new Error(
@@ -299,14 +310,24 @@ export function toProviderModelConfig(
       ? { preferWebsockets: model.preferWebsockets }
       : {}),
     ...(model.headers ? { headers: { ...model.headers } } : {}),
-    ...(model.compat
-      ? {
-          compat: cloneValue(
-            model.compat,
-          ) as ProviderModelConfig["compat"],
-        }
-      : {}),
+    ...(model.compat ? { compat: aliasCompat(model.compat) } : {}),
   };
+}
+
+/**
+ * Copy the native row's compat onto the alias row, minus the one field the
+ * alias provider must not inherit.
+ *
+ * `officialEndpoint` describes the endpoint the native model was built for. The
+ * alias provider resolves its own from the `baseUrl` it is actually configured
+ * with, so carrying the native one over labels a proxied endpoint official and
+ * hands it the official budgets. Every other field stays the host's own resolved
+ * record, copied unchanged.
+ */
+function aliasCompat<T>(compat: T): ProviderModelConfig["compat"] {
+  const copied = cloneValue(compat) as Record<string, unknown>;
+  delete copied.officialEndpoint;
+  return copied as ProviderModelConfig["compat"];
 }
 
 /**

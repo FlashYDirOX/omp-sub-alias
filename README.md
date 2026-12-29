@@ -60,6 +60,12 @@ Consequences:
   model it just built, so a curated maximum corrects a stale live one and a
   higher live maximum still wins. The alias never sets, clamps, or invents a
   window, and a model the host resolves no capacity for stays unannotated.
+- Image budgets follow the host. An alias is its own provider id, so the host's
+  rules for `openai-codex` reach none of its rows: the alias registers the
+  budgets the installed host's rules assign to that provider — read, never
+  restated — and drops the native row's `officialEndpoint`, so the alias provider
+  classifies the `baseUrl` it actually serves. Official and proxied deployments
+  then report exactly what the native model reports at the same endpoint.
 - `@oh-my-pi/*` imports are resolved from the running OMP host; the shipped
   `dist/index.js` contains no catalog data.
 
