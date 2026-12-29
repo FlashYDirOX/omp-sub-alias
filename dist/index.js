@@ -219,6 +219,7 @@ function toProviderModelConfig(model, label) {
   if (model.contextWindow === null || model.maxTokens === null) {
     throw new Error(`Codex model ${model.id} is missing concrete context/output limits`);
   }
+  const maxContextWindow = extendedContextWindow(model);
   return {
     id: model.id,
     name: `${model.name} (${label})`,
@@ -235,6 +236,7 @@ function toProviderModelConfig(model, label) {
     },
     ...model.premiumMultiplier !== undefined ? { premiumMultiplier: model.premiumMultiplier } : {},
     contextWindow: model.contextWindow,
+    ...maxContextWindow !== undefined ? { maxContextWindow } : {},
     maxTokens: model.maxTokens,
     ...model.preferWebsockets !== undefined ? { preferWebsockets: model.preferWebsockets } : {},
     ...model.headers ? { headers: { ...model.headers } } : {},
@@ -242,6 +244,13 @@ function toProviderModelConfig(model, label) {
       compat: cloneValue(model.compat)
     } : {}
   };
+}
+function extendedContextWindow(model) {
+  const advertised = model.maxContextWindow;
+  if (typeof advertised !== "number" || !Number.isSafeInteger(advertised) || advertised <= 0) {
+    return;
+  }
+  return advertised >= (model.contextWindow ?? 0) ? advertised : undefined;
 }
 function rewriteCodexProviderValue(value, aliasProviderId) {
   if (value === CODEX_PROVIDER_ID)
@@ -384,4 +393,4 @@ export {
   toProviderModelConfig
 };
 
-//# debugId=9887DBF5AC10494264756E2164756E21
+//# debugId=94F9A379AC19824164756E2164756E21

@@ -270,6 +270,7 @@ export function toProviderModelConfig(
       `Codex model ${model.id} is missing concrete context/output limits`,
     );
   }
+  const maxContextWindow = extendedContextWindow(model);
 
   return {
     id: model.id,
@@ -289,6 +290,9 @@ export function toProviderModelConfig(
       ? { premiumMultiplier: model.premiumMultiplier }
       : {}),
     contextWindow: model.contextWindow,
+    ...(maxContextWindow !== undefined
+      ? { maxContextWindow }
+      : {}),
     maxTokens: model.maxTokens,
     ...(model.preferWebsockets !== undefined
       ? { preferWebsockets: model.preferWebsockets }
@@ -302,6 +306,26 @@ export function toProviderModelConfig(
         }
       : {}),
   };
+}
+
+/**
+ * Forward the larger window the host advertises for a model, without deciding
+ * it here: no literal limit, no floor, no fallback of its own.
+ *
+ * The discovered value is copied verbatim, and the field stays absent when the
+ * host row carries none, or carries one the host's own model-schema rule would
+ * reject (not a positive integer, or smaller than the row's standard window).
+ */
+function extendedContextWindow(model: Model<Api>): number | undefined {
+  const advertised = model.maxContextWindow;
+  if (
+    typeof advertised !== "number" ||
+    !Number.isSafeInteger(advertised) ||
+    advertised <= 0
+  ) {
+    return undefined;
+  }
+  return advertised >= (model.contextWindow ?? 0) ? advertised : undefined;
 }
 
 function rewriteCodexProviderValue(
