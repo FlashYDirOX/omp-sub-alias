@@ -88,6 +88,37 @@ function messageOf(error) {
 import { openaiCodexUsageProvider } from "@oh-my-pi/pi-ai/usage/openai-codex";
 import { buildModel } from "@oh-my-pi/pi-catalog/build";
 import { resolveMaxContextWindow } from "@oh-my-pi/pi-catalog/compat/context-window";
+
+// src/image-budgets.ts
+import { AXES } from "@oh-my-pi/pi-catalog/compat/axes";
+import { resolveCatalogAxes } from "@oh-my-pi/pi-catalog/compat/resolve";
+var BUDGET_DIRECTIVES = [
+  "image-count-budget",
+  "official-image-count-budget",
+  "inline-image-byte-budget"
+];
+var POLICY_PROBE_MODEL_ID = "__omp-sub-alias-image-budget__";
+function nativeImageBudgetRules(provider, api) {
+  const axes = resolveCatalogAxes({
+    provider,
+    api,
+    id: POLICY_PROBE_MODEL_ID
+  });
+  const directives = {};
+  for (const directive of BUDGET_DIRECTIVES) {
+    const axis = AXES[directive];
+    if (!axis || axis.set !== "catalog")
+      continue;
+    const value = axes[axis.key];
+    if (typeof value !== "number" || !Number.isFinite(value) || value <= 0 || !Number.isInteger(value)) {
+      continue;
+    }
+    directives[directive] = value;
+  }
+  return directives;
+}
+
+// src/codex.ts
 var CODEX_PROVIDER_ID = "openai-codex";
 var CODEX_DEVICE_PROVIDER_ID = "openai-codex-device";
 var CODEX_API = "openai-codex-responses";
@@ -114,12 +145,14 @@ function buildCodexAlias(alias, deps) {
     }
   };
   const device = deviceDefinition?.login ? buildCodexDeviceAlias(alias, deviceDefinition) : undefined;
+  const imageBudgetRules = nativeImageBudgetRules(alias.provider, CODEX_API);
   return {
     config: {
       baseUrl: CODEX_BASE_URL,
       api: CODEX_API,
       usage: buildCodexUsageAlias(alias),
       oauth,
+      ...Object.keys(imageBudgetRules).length > 0 ? { optionalRules: imageBudgetRules } : {},
       fetchDynamicModels: async (apiKey) => {
         if (!apiKey) {
           throw new Error("Codex alias discovery has no authenticated credential");
@@ -241,10 +274,13 @@ function toProviderModelConfig(model, label) {
     maxTokens: model.maxTokens,
     ...model.preferWebsockets !== undefined ? { preferWebsockets: model.preferWebsockets } : {},
     ...model.headers ? { headers: { ...model.headers } } : {},
-    ...model.compat ? {
-      compat: cloneValue(model.compat)
-    } : {}
+    ...model.compat ? { compat: aliasCompat(model.compat) } : {}
   };
+}
+function aliasCompat(compat) {
+  const copied = cloneValue(compat);
+  delete copied.officialEndpoint;
+  return copied;
 }
 function extendedContextWindow(model) {
   const resolved = resolveMaxContextWindow(model);
@@ -394,4 +430,4 @@ export {
   toProviderModelConfig
 };
 
-//# debugId=A8AD1AA8DE9A651264756E2164756E21
+//# debugId=B348EE75545A036864756E2164756E21
