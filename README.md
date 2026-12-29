@@ -266,6 +266,10 @@ bun run verify      # typecheck + test + build + smoke + pack dry-run
 the committed file differs. The runtime bundle must keep the host packages
 external; the build fails if catalog sources are bundled.
 
+The `omp-host-load` CI job resolves the latest stable upstream GitHub release
+on each run. It tests Codex behavior and loads the shipped bundle against that
+exact OMP version, independently of the lockfile used by `verify`.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
