@@ -165,12 +165,12 @@ describe("codex adapter", () => {
     expect(models.map((model) => model.id)).toEqual(["gpt-6.2-sol"]);
   });
 
-  test("forwards the host's extended-context window when discovery advertises one", async () => {
+  test("corrects a stale live maximum with the host's curated one", async () => {
     const built = buildCodexAlias(
       alias,
       deps({
         fetchCodexModels: async () => ({
-          models: [spec("gpt-6.3-astra", { maxContextWindow: 922_000 })],
+          models: [spec("gpt-6.3-astra", { maxContextWindow: 872_000 })],
         }),
       }),
     );
@@ -180,8 +180,28 @@ describe("codex adapter", () => {
     expect(models[0]?.maxTokens).toBe(128_000);
   });
 
-  test("keeps the default window when discovery advertises no extended context", async () => {
-    const built = buildCodexAlias(alias, deps());
+  test("lets a higher live maximum win over the curated one", async () => {
+    const built = buildCodexAlias(
+      alias,
+      deps({
+        fetchCodexModels: async () => ({
+          models: [spec("gpt-6.3-astra", { maxContextWindow: 1_000_000 })],
+        }),
+      }),
+    );
+    const models = await built.config.fetchDynamicModels!("token-a");
+    expect(models[0]?.maxContextWindow).toBe(1_000_000);
+  });
+
+  test("keeps the default window for a model the host resolves none for", async () => {
+    const built = buildCodexAlias(
+      alias,
+      deps({
+        fetchCodexModels: async () => ({
+          models: [spec("codex-preview-unrelated")],
+        }),
+      }),
+    );
     const models = await built.config.fetchDynamicModels!("token-a");
     expect(models[0]?.contextWindow).toBe(500_000);
     expect(models[0]).not.toHaveProperty("maxContextWindow");
@@ -194,16 +214,16 @@ describe("codex adapter", () => {
       deps({
         fetchCodexModels: async () => ({
           models: [
-            spec("gpt-6.3-astra", { maxContextWindow: 100_000 }),
-            spec("gpt-6.2-sol", { maxContextWindow: 0 }),
+            spec("codex-preview-unrelated", { maxContextWindow: 100_000 }),
+            spec("codex-preview-other", { maxContextWindow: 0 }),
           ],
         }),
       }),
     );
     const models = await built.config.fetchDynamicModels!("token-a");
     expect(models.map((model) => model.id)).toEqual([
-      "gpt-6.3-astra",
-      "gpt-6.2-sol",
+      "codex-preview-unrelated",
+      "codex-preview-other",
     ]);
     expect(models[0]).not.toHaveProperty("maxContextWindow");
     expect(models[1]).not.toHaveProperty("maxContextWindow");

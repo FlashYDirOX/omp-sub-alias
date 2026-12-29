@@ -87,6 +87,7 @@ function messageOf(error) {
 // src/codex.ts
 import { openaiCodexUsageProvider } from "@oh-my-pi/pi-ai/usage/openai-codex";
 import { buildModel } from "@oh-my-pi/pi-catalog/build";
+import { resolveMaxContextWindow } from "@oh-my-pi/pi-catalog/compat/context-window";
 var CODEX_PROVIDER_ID = "openai-codex";
 var CODEX_DEVICE_PROVIDER_ID = "openai-codex-device";
 var CODEX_API = "openai-codex-responses";
@@ -246,11 +247,11 @@ function toProviderModelConfig(model, label) {
   };
 }
 function extendedContextWindow(model) {
-  const advertised = model.maxContextWindow;
-  if (typeof advertised !== "number" || !Number.isSafeInteger(advertised) || advertised <= 0) {
+  const resolved = resolveMaxContextWindow(model);
+  if (resolved === undefined || !Number.isSafeInteger(resolved) || resolved <= 0) {
     return;
   }
-  return advertised >= (model.contextWindow ?? 0) ? advertised : undefined;
+  return resolved >= (model.contextWindow ?? 0) ? resolved : undefined;
 }
 function rewriteCodexProviderValue(value, aliasProviderId) {
   if (value === CODEX_PROVIDER_ID)
@@ -393,4 +394,4 @@ export {
   toProviderModelConfig
 };
 
-//# debugId=94F9A379AC19824164756E2164756E21
+//# debugId=A8AD1AA8DE9A651264756E2164756E21

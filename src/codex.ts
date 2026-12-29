@@ -10,6 +10,7 @@ import type {
 } from "@oh-my-pi/pi-ai";
 import { openaiCodexUsageProvider } from "@oh-my-pi/pi-ai/usage/openai-codex";
 import { buildModel } from "@oh-my-pi/pi-catalog/build";
+import { resolveMaxContextWindow } from "@oh-my-pi/pi-catalog/compat/context-window";
 import type {
   ProviderConfig,
   ProviderModelConfig,
@@ -309,23 +310,26 @@ export function toProviderModelConfig(
 }
 
 /**
- * Forward the larger window the host advertises for a model, without deciding
- * it here: no literal limit, no floor, no fallback of its own.
+ * Forward the larger window the host resolves for a model, without deciding it
+ * here: no literal limit, no floor, no fallback of its own.
  *
- * The discovered value is copied verbatim, and the field stays absent when the
- * host row carries none, or carries one the host's own model-schema rule would
- * reject (not a positive integer, or smaller than the row's standard window).
+ * The value comes from the host's own resolution on the native model as
+ * discovery built it — before the provider is rewritten — so a curated maximum
+ * corrects a stale live one and a higher live maximum still wins. It is copied
+ * verbatim, and the field stays absent when the host resolves none, or one the
+ * host's own model-schema rule would reject (not a positive integer, or
+ * smaller than the row's standard window).
  */
 function extendedContextWindow(model: Model<Api>): number | undefined {
-  const advertised = model.maxContextWindow;
+  const resolved = resolveMaxContextWindow(model);
   if (
-    typeof advertised !== "number" ||
-    !Number.isSafeInteger(advertised) ||
-    advertised <= 0
+    resolved === undefined ||
+    !Number.isSafeInteger(resolved) ||
+    resolved <= 0
   ) {
     return undefined;
   }
-  return advertised >= (model.contextWindow ?? 0) ? advertised : undefined;
+  return resolved >= (model.contextWindow ?? 0) ? resolved : undefined;
 }
 
 function rewriteCodexProviderValue(
