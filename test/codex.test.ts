@@ -165,6 +165,52 @@ describe("codex adapter", () => {
     expect(models.map((model) => model.id)).toEqual(["gpt-6.2-sol"]);
   });
 
+  test("forwards the host's extended-context window when discovery advertises one", async () => {
+    const built = buildCodexAlias(
+      alias,
+      deps({
+        fetchCodexModels: async () => ({
+          models: [spec("gpt-6.3-astra", { maxContextWindow: 922_000 })],
+        }),
+      }),
+    );
+    const models = await built.config.fetchDynamicModels!("token-a");
+    expect(models[0]?.contextWindow).toBe(500_000);
+    expect(models[0]?.maxContextWindow).toBe(922_000);
+    expect(models[0]?.maxTokens).toBe(128_000);
+  });
+
+  test("keeps the default window when discovery advertises no extended context", async () => {
+    const built = buildCodexAlias(alias, deps());
+    const models = await built.config.fetchDynamicModels!("token-a");
+    expect(models[0]?.contextWindow).toBe(500_000);
+    expect(models[0]).not.toHaveProperty("maxContextWindow");
+    expect(models[0]?.maxTokens).toBe(128_000);
+  });
+
+  test("drops an extended-context window the host schema would reject", async () => {
+    const built = buildCodexAlias(
+      alias,
+      deps({
+        fetchCodexModels: async () => ({
+          models: [
+            spec("gpt-6.3-astra", { maxContextWindow: 100_000 }),
+            spec("gpt-6.2-sol", { maxContextWindow: 0 }),
+          ],
+        }),
+      }),
+    );
+    const models = await built.config.fetchDynamicModels!("token-a");
+    expect(models.map((model) => model.id)).toEqual([
+      "gpt-6.3-astra",
+      "gpt-6.2-sol",
+    ]);
+    expect(models[0]).not.toHaveProperty("maxContextWindow");
+    expect(models[1]).not.toHaveProperty("maxContextWindow");
+    expect(models[0]?.contextWindow).toBe(500_000);
+    expect(models[1]?.contextWindow).toBe(500_000);
+  });
+
   test("device companion stays login-only", () => {
     const built = buildCodexAlias(alias, deps());
     expect(built.device?.providerId).toBe("openai-codex-pro-device");
